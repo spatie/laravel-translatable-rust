@@ -158,15 +158,14 @@ impl Translatable {
                 .unwrap_or(false),
             locales: env
                 .get::<String>("TRANSLATABLE_LOCALES")
-                .map(|locales| {
+                .map_or_else(Vec::new, |locales| {
                     locales
                         .split(',')
                         .map(str::trim)
                         .filter(|locale| !locale.is_empty())
                         .map(str::to_owned)
                         .collect()
-                })
-                .unwrap_or_default(),
+                }),
             missing_key_callback: None,
         }
     }

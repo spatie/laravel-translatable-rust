@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.2
+
+- Keep locale environment parsing warning-free on current stable Clippy without raising the Rust 1.99 minimum or changing configuration behavior.
+
 ## 0.1.1
 
 - Leave database driver selection to the application. Add opt-in `database-sqlite`, `database-mysql`, and `database-postgres` features.
