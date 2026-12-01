@@ -12,7 +12,7 @@ use spatie_translatable::{HasTranslations, Translatable, TranslationHasBeenSetEv
 
 fn application() -> Application {
     Application::configure()
-        .replace_env(Env::from_iter([("APP_ENV", "testing")]))
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_config(|config, _| {
             config.database.default = "test".into();
             // RefreshDatabase inspects the filename as a URL, including on Windows.
@@ -22,16 +22,68 @@ fn application() -> Application {
                 .replace('\\', "/");
             config.database.add_connection(
                 "test",
-                ConnectionConfig::sqlite(
-                    SqliteConnectOptions::new()
-                        .filename(filename)
-                        .in_memory(true),
-                ),
+                match std::env::var("TEST_DATABASE_URL") {
+                    Ok(url) => ConnectionConfig::new(url),
+                    Err(_) => ConnectionConfig::sqlite(
+                        SqliteConnectOptions::new()
+                            .filename(filename)
+                            .in_memory(true),
+                    ),
+                },
             );
         })
         .with_migrations(common::migrations())
         .refresh_database()
         .create()
+}
+
+/// Native factory with a reusable translated state.
+#[laravel::model::factory(common::Article)]
+pub struct ArticleFactory;
+
+impl ArticleFactory {
+    fn definition(
+        _fake: &mut laravel::model::Faker,
+    ) -> impl laravel::model::IntoCreate<common::Article> {
+        common::Article::create()
+            .name(Json(json!({"en": "Default"})))
+            .other(Json(json!({})))
+            .mutated(Json(json!({})))
+            .derived(Json(json!({})))
+            .meta(Json(json!({})))
+            .slug("factory")
+    }
+
+    /// Set English and Dutch names before persisting.
+    ///
+    /// # Errors
+    /// Returns a translation-map error if the locale/value lengths differ.
+    pub fn bilingual(self) -> spatie_translatable::Result<Self> {
+        let names =
+            spatie_translatable::factory_translations(&["en", "nl"], json!(["Hello", "Hallo"]))?;
+        Ok(self.state(move |article, _| article.name(Json(json!(names)))))
+    }
+}
+
+#[laravel::test(app = application)]
+async fn factory_states_persist_translations_and_native_query_scopes() -> laravel::Result<()> {
+    use spatie_translatable::{Comparison, TranslationQuery};
+
+    let item = common::Article::factory().bilingual()?.create().await?;
+    common::Article::factory().create().await?;
+    let mut loaded = common::Article::query()
+        .where_json_contains_locale("name", "nl", "Hallo", Comparison::Equal)
+        .sole()
+        .await?;
+    assert_eq!(loaded.id, item.id);
+    assert_eq!(
+        loaded
+            .translations(&Translatable::default())
+            .get_translation("name", "en", false)?,
+        json!("Hello")
+    );
+    assert_eq!(loaded.slug, "factory");
+    Ok(())
 }
 
 // Ported from EventTest.php and the all-translations/locale tests in TranslatableTest.php.

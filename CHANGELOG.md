@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.2.0
+
+- Leave database driver selection to the application. Add opt-in `database-sqlite`, `database-mysql`, and `database-postgres` features.
+- Use the native testing application defaults and document a working native factory with a translated state.
+- Check downstream no-default driver contracts and run native translation tests on PostgreSQL and MySQL as well as SQLite.
+
+## 0.1.0
+
 - Document all public contracts and enforce pedantic Clippy, missing-docs, and missing-Debug checks.
 - Borrow locale maps during reads and move serialized model objects instead of cloning them.
 - Accept non-Clone native query values and avoid collecting default search locales when explicit locales are supplied.

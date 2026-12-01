@@ -1817,6 +1817,7 @@ dependencies = [
  "sqlx-core",
  "tempfile",
  "thiserror",
+ "time",
  "tokio",
  "tracing",
  "ulid",
@@ -3088,7 +3089,7 @@ dependencies = [
 
 [[package]]
 name = "spatie-laravel-translatable"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "laravel-rust",
  "serde",

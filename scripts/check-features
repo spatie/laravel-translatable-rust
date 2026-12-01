@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/.."
+
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"
+manifest=tests/consumer/Cargo.toml
+for backend in none sqlite mysql postgres app-postgres; do
+    set -- --manifest-path "$manifest" --no-default-features
+    case "$backend" in
+        none) ;;
+        app-*) set -- "$@" --features "$backend" ;;
+        *) set -- "$@" --features "database-$backend" ;;
+    esac
+    if [ "$backend" != none ]; then
+        cargo check "$@"
+    fi
+    tree=$(cargo tree "$@" -e normal --prefix none)
+    for driver in sqlite mysql postgres; do
+        if [ "$driver" = "${backend#app-}" ]; then
+            printf '%s\n' "$tree" | grep -q "^sqlx-$driver "
+        elif printf '%s\n' "$tree" | grep -q "^sqlx-$driver "; then
+            echo "Unexpected $driver driver in $backend consumer" >&2
+            exit 1
+        fi
+    done
+    echo "Verified $backend consumer graph"
+done

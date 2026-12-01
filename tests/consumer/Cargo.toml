@@ -1,0 +1,15 @@
+[package]
+name = "translatable-consumer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false, features = ["database"] }
+spatie-laravel-translatable = { path = "../..", default-features = false }
+
+[features]
+database-sqlite = ["spatie-laravel-translatable/database-sqlite"]
+database-mysql = ["spatie-laravel-translatable/database-mysql"]
+database-postgres = ["spatie-laravel-translatable/database-postgres"]
+app-postgres = ["laravel/database-postgres"]

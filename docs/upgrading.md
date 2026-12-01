@@ -5,6 +5,12 @@ weight: 3
 
 The package depends on `laravel-rust` 0.1.0. Rust 1.99+ is required.
 
+## From 0.1 to 0.2
+
+Enable your database driver explicitly. Translatable no longer enables SQLite for every application. Choose `database-sqlite`, `database-mysql`, or `database-postgres` on this package, or the matching feature on `laravel-rust`. Model traits, translation methods, hooks, and import names are unchanged.
+
+## Earlier development versions
+
 - Rename the Cargo dependency to `spatie-laravel-translatable`. The library import remains `spatie_translatable`.
 - Register `service_provider()` instead of `TranslatableServiceProvider`. It preserves existing typed configuration and reads environment defaults when no section exists.
 - Replace manual `Model` implementations and attribute bags with `#[laravel::model::model]` and typed `Json<Value>` columns.

@@ -44,6 +44,8 @@ You can install the package with Cargo:
 cargo add spatie-laravel-translatable
 ```
 
+Enable a database driver in your application, or select this package's `database-sqlite`, `database-mysql`, or `database-postgres` feature. No driver is enabled by default.
+
 ## Testing
 
 ```sh
