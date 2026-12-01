@@ -14,13 +14,18 @@ assert_eq!(json!(translations), json!({"en":"Hello", "nl":"Hallo"}));
 
 Pass the map to the real model's create builder through its JSON cast. Real framework factories can return the same builder through `IntoCreate`.
 
-```no_run
+```rust
 # mod support { include!(concat!(env!("CARGO_MANIFEST_DIR"), "/examples/support/mod.rs")); }
 # use support::NewsItem;
 use laravel::db::Json;
 use spatie_translatable::{factory_translations, json};
-# async fn example() -> laravel::Result<()> {
+# #[tokio::main]
+# async fn main() -> laravel::Result<()> {
+# let app = support::application().await;
+# app.scope(async || -> laravel::Result<()> {
 let name = factory_translations(&["en", "nl"], json!(["Hello", "Hallo"]))?;
 let item = NewsItem::create().name(Json(json!(name))).meta(Json(json!({}))).await?;
-# Ok(()) }
+# let loaded = NewsItem::find_or_fail(item.id).await?;
+# assert_eq!(loaded.name.0, json!({"en":"Hello", "nl":"Hallo"}));
+# Ok(()) }).await }
 ```

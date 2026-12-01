@@ -2,7 +2,10 @@
 
 JSON-backed translations for `laravel-rust` 0.1.0 models. Install from Git; this package is not published to crates.io.
 
-`HasTranslations` adds locale maps, fallbacks, nested JSON fields, and translation scopes to real framework models. Translations live in ordinary JSON columns, with no extra translation table.
+- Store locale maps in ordinary JSON columns, without an extra translation table.
+- Select a locale per request or view, with configurable fallbacks.
+- Translate nested JSON fields and apply model-specific getter/setter hooks.
+- Filter and paginate translated models with native SQL query scopes.
 
 ## Installation
 
@@ -21,12 +24,16 @@ Declare your model with `#[laravel::model::model]`, use `laravel::db::Json<serde
 
 Run mutations inside a framework request, command, or `Application::scope`. Setters are async because they await the real event dispatcher.
 
-```no_run
+```rust
 # mod support { include!(concat!(env!("CARGO_MANIFEST_DIR"), "/examples/support/mod.rs")); }
 # use support::NewsItem;
 use spatie_translatable::{HasTranslations, Translatable, TranslationQuery, json};
 
-# async fn example(mut item: NewsItem) -> laravel::Result<()> {
+# #[tokio::main]
+# async fn main() -> laravel::Result<()> {
+# let app = support::application().await;
+# app.scope(async || -> laravel::Result<()> {
+# let mut item = NewsItem::create().name(laravel::db::Json(json!({}))).meta(laravel::db::Json(json!({}))).await?;
 let settings = Translatable { locale: "nl".into(), ..Default::default() };
 let mut draft = item.clone();
 draft.translations(&settings)
@@ -40,7 +47,9 @@ assert_eq!(loaded.translations(&settings).get_attribute("name")?, json!("Naam in
 let matches = NewsItem::query()
     .where_translation_like(&["name"], "English", Some(&["en"]), &settings)
     .get().await?;
-# Ok(()) }
+# assert_eq!(matches.len(), 1);
+# assert_eq!(matches[0].id, item.id);
+# Ok(()) }).await }
 ```
 
 Setters change model fields, not the database. Edit a clone, then pass its changed JSON columns to the original model's typed `update()` builder. The framework compares against the original model, so updating an already-mutated field to its own value would not persist the change. Creates can take locale maps directly through `Json(json!({...}))`.

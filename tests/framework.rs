@@ -1,3 +1,5 @@
+//! Native test harness, event fakes, and application-owned model integration.
+
 mod common;
 
 use laravel::{
@@ -66,10 +68,48 @@ async fn translation_maps_locales_and_events_work_with_native_fakes() -> laravel
     Ok(())
 }
 
+#[laravel::test(app = application)]
+async fn null_and_empty_translations_only_prevent_fallback_when_allowed() -> laravel::Result<()> {
+    let mut item = common::article().await?;
+    item.update()
+        .name(Json(json!({"null":null, "empty":"", "en":"Fallback"})))
+        .await?;
+
+    for (allow_null, allow_empty) in [(false, false), (true, false), (false, true), (true, true)] {
+        let settings = Translatable {
+            allow_null_for_translation: allow_null,
+            allow_empty_string_for_translation: allow_empty,
+            ..Default::default()
+        };
+        let translations = item.translations(&settings);
+        assert_eq!(
+            translations.get_translation_with_fallback("name", "null")?,
+            if allow_null {
+                json!(null)
+            } else {
+                json!("Fallback")
+            }
+        );
+        assert_eq!(
+            translations.get_translation_with_fallback("name", "empty")?,
+            if allow_empty {
+                json!("")
+            } else {
+                json!("Fallback")
+            }
+        );
+    }
+    Ok(())
+}
+
+/// Application model using a non-default database connection.
 #[laravel::model::model(table = "articles", connection = "content")]
 pub struct CustomArticle {
+    /// Primary key.
     pub id: i64,
+    /// Translated name.
     pub name: Json<serde_json::Value>,
+    /// An ordinary application field.
     pub slug: String,
 }
 

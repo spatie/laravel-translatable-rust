@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Document all public contracts and enforce pedantic Clippy, missing-docs, and missing-Debug checks.
+- Borrow locale maps during reads and move serialized model objects instead of cloning them.
+- Accept non-Clone native query values and avoid collecting default search locales when explicit locales are supplied.
+- Run the README and database usage guides against isolated SQLite databases during doctests.
 - Rename the Cargo package to `spatie-laravel-translatable`, retaining `spatie_translatable` imports.
 - Replace the provider type with `service_provider()`, backed by package-tools and environment-aware typed defaults. Preserve existing config and application container overrides.
 - Add native test-harness, database-refresh, event-fake, and custom model connection coverage.

@@ -51,7 +51,8 @@ impl HasTranslations for NewsItem {
 
 Create JSON columns with a real migration:
 
-```no_run
+```rust
+# mod support { include!(concat!(env!("CARGO_MANIFEST_DIR"), "/examples/support/mod.rs")); }
 use laravel::db::AnyTransaction;
 
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
@@ -61,6 +62,17 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
         table.json("meta");
     }).await
 }
+# #[tokio::main]
+# async fn main() -> laravel::Result<()> {
+# let app = support::application().await;
+# app.scope(async || -> laravel::Result<()> {
+# laravel::db::transaction(async |tx| {
+#     tx.schema().drop("news_items").await?;
+#     migrate(tx).await
+# }).await?;
+# let item = support::NewsItem::create().name(laravel::db::Json(serde_json::json!({"en":"Hello"}))).meta(laravel::db::Json(serde_json::json!({}))).await?;
+# assert_eq!(item.name.0, serde_json::json!({"en":"Hello"}));
+# Ok(()) }).await }
 ```
 
 Register the directory with `Application::configure().with_migrations(laravel::db::migrations!("database/migrations"))`. Run `migrate` before querying the model. The [complete example](https://github.com/spatie/laravel-translatable-rust/blob/main/examples/news.rs) shows boot, migrations, creates, updates, and reloads.
@@ -82,12 +94,16 @@ let app = Application::configure()
 
 For request-specific locale changes, clone the settings value rather than the container's shared `Inject` handle:
 
-```no_run
-# use laravel::Application;
-# use spatie_translatable::Translatable;
-# async fn example(app: Application) {
+```rust
+# use laravel::{Application, config::Env};
+# use spatie_translatable::{Translatable, service_provider};
+# #[tokio::main]
+# async fn main() {
+# let app = Application::configure().replace_env(Env::default()).with_providers(|providers| { providers.add(service_provider()); }).create();
 let mut settings = (*app.resolve::<Translatable>().await).clone();
 settings.locale = "fr".into();
+# assert_eq!(settings.locale, "fr");
+# assert_eq!(app.resolve::<Translatable>().await.locale, "en");
 # }
 ```
 

@@ -1,3 +1,5 @@
+//! Translation reads, mutations, fallbacks, factories, and event delivery.
+
 mod common;
 
 use common::{application, article, migrate, persist};
@@ -401,6 +403,7 @@ async fn guards_reject_invalid_attributes_and_malformed_nested_maps() -> TestRes
     .await
 }
 
+/// Factory supplying localized values through the native create builder.
 #[laravel::model::factory(common::Article)]
 pub struct ArticleFactory;
 

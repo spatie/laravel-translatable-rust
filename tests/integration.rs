@@ -1,3 +1,5 @@
+//! Persistence, grouped SQL scopes, pagination, and provider integration.
+
 mod common;
 
 use common::{Article, application, article, migrate, persist};
@@ -140,6 +142,35 @@ async fn grouped_translation_scopes_run_in_sql_before_pagination() -> TestResult
             [ids[3]]
         );
         assert_eq!(rows.total(), 2);
+        Ok(())
+    })
+    .await
+}
+
+#[tokio::test]
+async fn comparison_values_do_not_need_to_be_cloneable() -> TestResult {
+    struct SearchValue(&'static str);
+
+    impl db::IntoExpr for SearchValue {
+        fn into_expr(self) -> db::Expr {
+            self.0.into_expr()
+        }
+    }
+
+    let app = application("sqlite::memory:");
+    migrate(&app).await;
+    app.scope(async || -> TestResult {
+        let ids = seed().await?;
+        let rows = Article::query()
+            .where_json_contains_locales(
+                "name",
+                &["nl", "en"],
+                SearchValue("Blue Book"),
+                Comparison::Equal,
+            )
+            .get()
+            .await?;
+        assert_eq!(rows.iter().map(|row| row.id).collect::<Vec<_>>(), [ids[0]]);
         Ok(())
     })
     .await

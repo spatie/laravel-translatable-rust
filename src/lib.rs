@@ -1,46 +1,22 @@
 #![doc = include_str!("../README.md")]
 
 mod config;
+mod error;
+mod factory;
+mod model;
 mod query;
 mod translations;
 
 pub use config::{MissingTranslation, MissingTranslationCallback, Translatable, service_provider};
+pub use error::{Error, Result};
+pub use factory::factory_translations;
 pub use laravel::model::Model;
+pub use model::HasTranslations;
 pub use query::{Comparison, TranslationQuery};
 pub use serde_json::{Map, Value, json};
+/// Serialized model attributes, including nested translation maps.
 pub type Attributes = Map<String, Value>;
-pub use translations::{
-    HasTranslations, TranslationHasBeenSetEvent, Translations, factory_translations,
-};
-
-pub type Result<T> = std::result::Result<T, Error>;
-
-#[derive(Debug, thiserror::Error)]
-pub enum Error {
-    #[error("attribute `{attribute}` is not translatable; expected one of {translatable:?}")]
-    AttributeIsNotTranslatable {
-        attribute: String,
-        translatable: Vec<String>,
-    },
-    #[error("translations at `{0}` must be a JSON object, an empty array, or null")]
-    InvalidTranslations(String),
-    #[error("factory locale and value counts differ ({locales} locales, {values} values)")]
-    FactoryLengthMismatch { locales: usize, values: usize },
-    #[error("{0}")]
-    Framework(laravel::Error),
-    #[error("unknown JSON column `{0}`")]
-    UnknownColumn(String),
-    #[error("models must serialize as objects")]
-    InvalidModel,
-    #[error(transparent)]
-    Json(#[from] serde_json::Error),
-}
-
-impl From<laravel::Error> for Error {
-    fn from(error: laravel::Error) -> Self {
-        Self::Framework(error)
-    }
-}
+pub use translations::{TranslationHasBeenSetEvent, Translations};
 
 #[cfg(doctest)]
 mod guide {

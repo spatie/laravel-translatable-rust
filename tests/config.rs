@@ -1,8 +1,10 @@
+//! Typed configuration and service-provider behavior.
+
 use laravel::{Application, config::Env};
 use spatie_translatable::{Translatable, service_provider};
 
 #[laravel::test]
-async fn provider_reads_environment_defaults_and_validates_boolean_options() {
+async fn provider_reads_environment_defaults() {
     let app = Application::configure()
         .replace_env(Env::from_iter([
             ("APP_LOCALE", "nl"),
@@ -25,7 +27,10 @@ async fn provider_reads_environment_defaults_and_validates_boolean_options() {
     assert!(settings.allow_null_for_translation);
     assert!(settings.allow_empty_string_for_translation);
     assert_eq!(settings.locales, ["en", "nl", "fr"]);
+}
 
+#[test]
+fn provider_rejects_invalid_boolean_options() {
     let error = Application::configure()
         .replace_env(Env::from_iter([("TRANSLATABLE_ALLOW_NULL", "maybe")]))
         .with_providers(|providers| {
@@ -37,7 +42,7 @@ async fn provider_reads_environment_defaults_and_validates_boolean_options() {
 }
 
 #[laravel::test]
-async fn provider_preserves_existing_sections_and_application_container_overrides() {
+async fn provider_preserves_existing_sections() {
     let app = Application::configure()
         .replace_env(Env::from_iter([("APP_LOCALE", "de")]))
         .with_providers(|providers| {
@@ -53,7 +58,10 @@ async fn provider_preserves_existing_sections_and_application_container_override
         })
         .create();
     assert_eq!(app.resolve::<Translatable>().await.locale, "fr");
+}
 
+#[laravel::test]
+async fn application_can_override_the_container_binding() {
     let app = Application::configure()
         .replace_env(Env::default())
         .with_providers(|providers| {

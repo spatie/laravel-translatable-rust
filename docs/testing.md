@@ -34,4 +34,9 @@ cargo audit
 
 Install `cargo-machete` with `cargo install cargo-machete --locked`, then run `./scripts/audit` to check both security advisories and unused dependencies. An audit requires access to the RustSec advisory database.
 
-CI runs stable checks on Linux, macOS and Windows, and separate MSRV and audit jobs on Linux. Public Git dependencies need no credentials. CI optionally uses `SPATIE_GITHUB_TOKEN` when configured. Documentation examples with an application/database context compile as `no_run`; equivalent paths execute in integration tests and the example. Publishing to crates.io remains disabled; no packaging or release step runs.
+CI runs stable checks on Linux, macOS and Windows, and separate MSRV and audit jobs on Linux.
+
+- Public Git dependencies need no credentials. CI optionally uses `SPATIE_GITHUB_TOKEN` when configured.
+- The README and database guides run against isolated in-memory SQLite databases during doctests. Their hidden setup uses the same model, migrations, and application as the `news` example.
+- Rustdoc and Clippy reject warnings, including missing public documentation and pedantic Clippy checks.
+- Publishing to crates.io remains disabled; no release step runs.

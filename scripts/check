@@ -1,10 +1,12 @@
 #!/usr/bin/env sh
 set -eu
 cd "$(dirname "$0")/.."
+export RUSTFLAGS='-D warnings'
+export RUSTDOCFLAGS='-D warnings'
 python3 scripts/check-docs.py
 cargo fmt --all -- --check
-cargo clippy --locked --workspace --all-targets -- -D warnings
-cargo test --locked --workspace --all-targets
-cargo test --locked --workspace --doc
-RUSTDOCFLAGS='-D warnings' cargo doc --locked --workspace --no-deps
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-targets --all-features
+cargo test --locked --workspace --doc --all-features
+cargo doc --locked --workspace --no-deps --all-features
 cargo run --locked --example news

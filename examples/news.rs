@@ -1,25 +1,14 @@
+//! Create, edit, reload, localize, and query translations in an in-memory database.
+
 mod support;
 
-use laravel::Application;
-use laravel::config::{Env, database::ConnectionConfig};
-use laravel::db::{self, Json};
-use laravel::testing::MakesConsoleRequests;
+use laravel::db::Json;
 use spatie_translatable::{HasTranslations, Translatable, TranslationQuery, json};
 use support::NewsItem;
 
 #[tokio::main]
 async fn main() -> laravel::Result<()> {
-    let app = Application::configure()
-        .replace_env(Env::default())
-        .with_config(|config, _| {
-            let mut connection = ConnectionConfig::new("sqlite::memory:");
-            connection.max_connections = 1;
-            config.database.default = "app".into();
-            config.database.add_connection("app", connection);
-        })
-        .with_migrations(db::migrations!("examples/migrations"))
-        .create();
-    app.command("migrate --force").await.assert_successful();
+    let app = support::application().await;
     app.scope(async || -> laravel::Result<()> {
         let settings = Translatable::default();
         let mut item = NewsItem::create()

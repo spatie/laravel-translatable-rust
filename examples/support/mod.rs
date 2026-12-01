@@ -28,3 +28,21 @@ impl HasTranslations for NewsItem {
         }
     }
 }
+
+pub async fn application() -> laravel::Application {
+    use laravel::config::{Env, database::ConnectionConfig};
+    use laravel::testing::MakesConsoleRequests;
+
+    let app = laravel::Application::configure()
+        .replace_env(Env::default())
+        .with_config(|config, _| {
+            let mut connection = ConnectionConfig::new("sqlite::memory:");
+            connection.max_connections = 1;
+            config.database.default = "app".into();
+            config.database.add_connection("app", connection);
+        })
+        .with_migrations(laravel::db::migrations!("examples/migrations"))
+        .create();
+    app.command("migrate --force").await.assert_successful();
+    app
+}
