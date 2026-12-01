@@ -11,7 +11,7 @@ use spatie_translatable::{HasTranslations, Translatable, json};
 # async fn main() -> laravel::Result<()> {
 # let app = support::application().await;
 # app.scope(async || -> laravel::Result<()> {
-# let item = NewsItem::create().name(laravel::db::Json(json!({}))).meta(laravel::db::Json(json!({}))).await?;
+# let mut item = NewsItem::create().name(laravel::db::Json(json!({}))).meta(laravel::db::Json(json!({}))).await?;
 let settings = Translatable { locale: "nl".into(), ..Default::default() };
 let mut draft = item.clone();
 draft.translations(&settings)
