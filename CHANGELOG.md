@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.2.0
+## 0.1.1
 
 - Leave database driver selection to the application. Add opt-in `database-sqlite`, `database-mysql`, and `database-postgres` features.
 - Use the native testing application defaults and document a working native factory with a translated state.

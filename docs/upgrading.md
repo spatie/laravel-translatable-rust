@@ -5,7 +5,7 @@ weight: 3
 
 The package depends on `laravel-rust` 0.1.0. Rust 1.99+ is required.
 
-## From 0.1 to 0.2
+## From 0.1.0 to 0.1.1
 
 Enable your database driver explicitly. Translatable no longer enables SQLite for every application. Choose `database-sqlite`, `database-mysql`, or `database-postgres` on this package, or the matching feature on `laravel-rust`. Model traits, translation methods, hooks, and import names are unchanged.
 
