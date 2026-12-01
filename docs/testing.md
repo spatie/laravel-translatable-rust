@@ -41,6 +41,8 @@ CI runs stable checks on Linux, macOS and Windows, and separate MSRV and audit j
 
 Laravel's published `laravel-rust-database` 0.1.0 does not compile with zero concrete drivers because its backend-dispatch matches are empty. The driverless graph check proves that this package does not select a driver; it does not claim a driverless build works. Applications must select a backend before compiling model code.
 
+docs.rs builds explicitly select `database-sqlite` through package metadata. CI's rustdoc command selects the public backend features with `--all-features`. Neither choice enables a backend for consumers.
+
 - Public Git dependencies need no credentials. CI optionally uses `SPATIE_GITHUB_TOKEN` when configured.
 - The README and database guides run against isolated in-memory SQLite databases during doctests. Their hidden setup uses the same model, migrations, and application as the `news` example.
 - Rustdoc and Clippy reject warnings, including missing public documentation and pedantic Clippy checks.

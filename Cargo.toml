@@ -12,6 +12,9 @@ readme = "README.md"
 keywords = ["spatie", "translations", "localization"]
 categories = ["localization"]
 
+[package.metadata.docs.rs]
+features = ["database-sqlite"]
+
 [lib]
 name = "spatie_translatable"
 
