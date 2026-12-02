@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.3
+
+- Allow `laravel-rust` 0.1.4 and later compatible patches instead of pinning exactly 0.1.0, so applications on newer Laravel Rust patches can use Translatable. Require `spatie-laravel-package-tools` 0.1.3, which allows the same patches.
+
 ## 0.1.2
 
 - Keep locale environment parsing warning-free on current stable Clippy without raising the Rust 1.99 minimum or changing configuration behavior.

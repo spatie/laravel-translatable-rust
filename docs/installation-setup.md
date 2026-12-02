@@ -3,16 +3,16 @@ title: Installation & setup
 weight: 4
 ---
 
-This package uses `laravel-rust` 0.1.0 and Rust 1.99+. Install version 0.1.2 from crates.io:
+This package uses `laravel-rust` 0.1.4 or a later compatible patch and Rust 1.99+. Install version 0.1.3 from crates.io:
 
 ```toml
 [dependencies]
-laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false, features = ["database-sqlite"] }
-spatie-laravel-translatable = "0.1.2"
+laravel = { package = "laravel-rust", version = "0.1.4", default-features = false, features = ["database-sqlite"] }
+spatie-laravel-translatable = "0.1.3"
 serde_json = "1"
 ```
 
-Version 0.1.2 keeps the same configuration, model APIs and database feature defaults as 0.1.1. No application or database changes are needed.
+Version 0.1.3 keeps the same configuration, model APIs and database feature defaults as 0.1.2. Applications that pinned `laravel-rust` to `=0.1.0` should relax that requirement to `0.1.4`; no other application or database changes are needed.
 
 No database driver is enabled by default. Select `database-sqlite`, `database-mysql`, or `database-postgres` on this package, or enable the corresponding feature on your application's `laravel-rust` dependency as above. SQLite is only a development dependency for this package's own tests and examples; PostgreSQL and MySQL applications do not pull it in through Translatable.
 
