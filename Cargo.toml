@@ -1,6 +1,6 @@
 [package]
 name = "spatie-laravel-translatable"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 rust-version = "1.99"
 description = "JSON-backed model translations"
@@ -22,7 +22,7 @@ name = "spatie_translatable"
 laravel = { package = "laravel-rust", version = ">=0.1.0, <1.0", default-features = false, features = ["database"] }
 spatie-laravel-package-tools = ">=0.1.0, <1.0"
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
 thiserror = "2"
 
 [features]
