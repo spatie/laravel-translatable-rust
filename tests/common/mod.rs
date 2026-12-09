@@ -7,6 +7,9 @@ use laravel::model::model;
 use laravel::testing::MakesConsoleRequests;
 use spatie_translatable::{Error, HasTranslations, Result, Translatable, Value, json};
 
+#[path = "../migrations/2026_11_30_000000_create_articles.rs"]
+mod article_migration;
+
 #[model]
 pub struct Article {
     pub id: i64,
@@ -102,7 +105,7 @@ pub fn application(url: &str) -> Application {
 }
 
 pub fn migrations() -> db::Migrations {
-    laravel_rust_database_macros::migrations!("tests/migrations")
+    article_migration::migrations()
 }
 
 pub async fn migrate(app: &Application) {

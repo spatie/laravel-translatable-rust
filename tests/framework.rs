@@ -5,7 +5,7 @@ mod common;
 use laravel::{
     Application,
     config::{Env, database::ConnectionConfig},
-    db::{Json, sqlx::sqlite::SqliteConnectOptions},
+    db::Json,
     event,
 };
 use spatie_translatable::{HasTranslations, Translatable, TranslationHasBeenSetEvent, json};
@@ -15,21 +15,11 @@ fn application() -> Application {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_config(|config, _| {
             config.database.default = "test".into();
-            // RefreshDatabase inspects the filename as a URL, including on Windows.
-            let filename = std::env::temp_dir()
-                .join("translatable-test")
-                .to_string_lossy()
-                .replace('\\', "/");
             config.database.add_connection(
                 "test",
-                match std::env::var("TEST_DATABASE_URL") {
-                    Ok(url) => ConnectionConfig::new(url),
-                    Err(_) => ConnectionConfig::sqlite(
-                        SqliteConnectOptions::new()
-                            .filename(filename)
-                            .in_memory(true),
-                    ),
-                },
+                ConnectionConfig::new(std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| {
+                    "sqlite:////localhost/translatable-test?mode=memory".into()
+                })),
             );
         })
         .with_migrations(common::migrations())

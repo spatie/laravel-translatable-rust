@@ -2,6 +2,9 @@ use laravel::db::Json;
 use laravel::model::model;
 use spatie_translatable::{Error, HasTranslations, Result, Value};
 
+#[path = "../migrations/2026_11_30_000000_create_news_items.rs"]
+mod news_migration;
+
 #[model]
 pub struct NewsItem {
     pub id: i64,
@@ -41,9 +44,7 @@ pub async fn application() -> laravel::Application {
             config.database.default = "app".into();
             config.database.add_connection("app", connection);
         })
-        .with_migrations(laravel_rust_database_macros::migrations!(
-            "examples/migrations"
-        ))
+        .with_migrations(news_migration::migrations())
         .create();
     app.command("migrate --force").await.assert_successful();
     app
