@@ -129,7 +129,7 @@ impl Translatable {
 
 /// Registers typed settings and a lazy singleton. Existing sections are preserved.
 pub fn service_provider() -> impl ServiceProvider {
-    Package::new("translatable")
+    Package::<Translatable>::new("translatable")
         .config(|config, env| {
             if config.get::<Translatable>().is_none() {
                 config.set(Translatable::from_env(env));

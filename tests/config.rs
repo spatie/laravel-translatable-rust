@@ -43,16 +43,19 @@ fn provider_rejects_invalid_boolean_options() {
 
 #[laravel::test]
 async fn provider_preserves_existing_sections() {
+    struct ApplicationLocales;
+
     let app = Application::configure()
         .replace_env(Env::from_iter([("APP_LOCALE", "de")]))
         .with_providers(|providers| {
             providers.add(
-                spatie_package_tools::Package::new("application-locales").config(|config, _| {
-                    config.set(Translatable {
-                        locale: "fr".into(),
-                        ..Default::default()
-                    });
-                }),
+                spatie_package_tools::Package::<ApplicationLocales>::new("application-locales")
+                    .config(|config, _| {
+                        config.set(Translatable {
+                            locale: "fr".into(),
+                            ..Default::default()
+                        });
+                    }),
             );
             providers.add(service_provider());
         })
