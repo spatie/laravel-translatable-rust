@@ -60,7 +60,7 @@ You can install the package with Cargo:
 cargo add spatie-laravel-translatable
 ```
 
-Requires Rust 1.99 or newer and `laravel-rust` >=0.1.0, <1.0. Version 0.1.2 keeps these requirements and the existing configuration and model APIs.
+Requires Rust 1.99 or newer, `laravel-rust` >=0.3.0, <1.0 and Package Tools 0.1.10 or later. The provider uses the package's `Translatable` type to stay distinct from other nested providers on Laravel Rust 0.4.
 
 Enable a database driver in your application, or select this package's `database-sqlite`, `database-mysql`, or `database-postgres` feature. No driver is enabled by default.
 

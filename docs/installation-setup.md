@@ -3,16 +3,16 @@ title: Installation & setup
 weight: 4
 ---
 
-This package uses `laravel-rust` >=0.1.0, <1.0 and Rust 1.99+. Install version 0.1.5 from crates.io:
+This package uses `laravel-rust` >=0.3.0, <1.0 and Rust 1.99+. Install version 0.1.6 from crates.io:
 
 ```toml
 [dependencies]
-laravel = { package = "laravel-rust", version = ">=0.1.0, <1.0", default-features = false, features = ["database-sqlite"] }
-spatie-laravel-translatable = "0.1.5"
+laravel = { package = "laravel-rust", version = ">=0.3.0, <1.0", default-features = false, features = ["database-sqlite"] }
+spatie-laravel-translatable = "0.1.6"
 serde_json = "1"
 ```
 
-Version 0.1.2 keeps the same configuration, model APIs and database feature defaults as 0.1.1. No application or database changes are needed.
+Version 0.1.6 requires Package Tools 0.1.10 so Laravel Rust 0.4 keeps this package when registered through another provider. Configuration, model APIs and database feature defaults remain unchanged.
 
 No database driver is enabled by default. Select `database-sqlite`, `database-mysql`, or `database-postgres` on this package, or enable the corresponding feature on your application's `laravel-rust` dependency as above. SQLite is only a development dependency for this package's own tests and examples; PostgreSQL and MySQL applications do not pull it in through Translatable.
 
@@ -77,7 +77,7 @@ pub async fn migrate() -> laravel::Result<()> {
 # Ok(()) }).await }
 ```
 
-On Laravel Rust 0.2 and 0.3, declare `laravel::db::migrations!(fn migrations = "database/migrations");` at module level, then register it with `Application::configure().with_migrations(migrations())`. Laravel 0.1 uses the expression form `laravel::db::migrations!("database/migrations")`. Migration functions take `AnyTransaction` on 0.1 and 0.2, or `Transaction` on 0.3. The example above uses the schema API inside the application scope so it does not name either transaction type.
+Declare `laravel::db::migrations!(fn migrations = "database/migrations");` at module level, then register it with `Application::configure().with_migrations(migrations())`. Migration functions take `Transaction<'_>` on supported Laravel Rust versions. The example above uses the schema API inside the application scope.
 
 Run `migrate` before querying the model. The [complete example](https://github.com/spatie/laravel-translatable-rust/blob/main/examples/news.rs) shows boot, migrations, creates, updates, and reloads.
 

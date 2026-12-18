@@ -3,7 +3,11 @@ title: Upgrading
 weight: 3
 ---
 
-The package depends on `laravel-rust` >=0.1.0, <1.0. Rust 1.99+ is required.
+The package depends on `laravel-rust` >=0.3.0, <1.0. Rust 1.99+ is required.
+
+## Upgrading to 0.1.6
+
+Package Tools 0.1.10 gives this package a distinct provider type so nested providers work on Laravel Rust 0.4. Update dependencies with `cargo update`. The `service_provider()` signature, configuration and model APIs remain unchanged. Laravel Rust 0.1 and 0.2 are no longer supported.
 
 ## From 0.1.0 to 0.1.1
 

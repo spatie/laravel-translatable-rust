@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6 - 2026-12-18
+
+- Require Package Tools 0.1.10 and Laravel Rust 0.3 or later.
+- Identify this package by its `Translatable` type so Laravel Rust 0.4 retains its defaults and service when nested alongside other packages.
+- Keep the public provider function signature unchanged.
+
 ## 0.1.4
 
 - Add `get_translation_from_value` and `set_translation_in_value` to read and write raw JSON locale maps without a model, for rows read through query builders. Model translation reads and setters now delegate to them; their behavior is unchanged.
